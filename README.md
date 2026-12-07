@@ -468,3 +468,30 @@ Fun-ASR supports multiple languages via `messages_*.properties` resource bundles
 2. Translate all ~400 keys
 3. Open a PR with `i18n: zh` in title
 4. A native speaker reviews before merge
+
+
+## Multi-Zone Deployment
+
+Fun-ASR can be deployed across multiple availability zones for fault tolerance.
+
+### Topology
+```
+  ┌─ Zone A ─┐    ┌─ Zone B ─┐    ┌─ Zone C ─┐
+  │ 3 replicas │    │ 3 replicas │    │ 3 replicas │
+  └─────┬─────┘    └─────┬─────┘    └─────┬─────┘
+        └────────────────┼────────────────┘
+                    Global LB
+```
+
+### Traffic Routing
+- Same-region requests stay in-region
+- Failover to nearest region on zone failure
+- Latency-based routing via DNS
+
+### Data Consistency
+- Single-leader replication
+- Regional followers replicate asynchronously
+- Stale reads accepted (eventual consistency)
+
+### Cost
+Estimated 2.5x single-zone cost. Worth it for >99.95% uptime target.
